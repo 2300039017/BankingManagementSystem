@@ -3,6 +3,8 @@ import "./Dashboard.css";
 import Customers from "./Customers";
 import Accounts from "./Accounts";
 import Transactions from "./Transactions";
+import FundTransfer from "./FundTransfer";
+import Beneficiaries from "./Beneficiaries";
 
 function Dashboard({ onLogout }) {
   const fullName = localStorage.getItem("fullName") || "Customer";
@@ -69,6 +71,8 @@ function Dashboard({ onLogout }) {
         </div>
 <Customers />
 <Accounts />
+<FundTransfer />
+<Beneficiaries />
 <Transactions />
         <p className="dashboard-footer">
           FinTrust Bank | Secure Digital Banking

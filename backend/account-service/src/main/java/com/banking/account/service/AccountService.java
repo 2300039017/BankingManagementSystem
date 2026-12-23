@@ -25,19 +25,22 @@ public class AccountService {
     public AccountService(
             AccountRepository accountRepository,
             RestClient restClient) {
+
         this.accountRepository = accountRepository;
         this.restClient = restClient;
     }
 
     private String generateAccountNumber() {
+
         String accountNumber;
 
         do {
-            accountNumber = "FTB" +
-                    UUID.randomUUID().toString()
+            accountNumber = "FTB"
+                    + UUID.randomUUID().toString()
                     .replace("-", "")
                     .substring(0, 12)
                     .toUpperCase();
+
         } while (accountRepository.existsByAccountNumber(accountNumber));
 
         return accountNumber;
@@ -52,6 +55,7 @@ public class AccountService {
         if (account.getAccountType() == null ||
                 !(account.getAccountType().equalsIgnoreCase("SAVINGS")
                 || account.getAccountType().equalsIgnoreCase("CURRENT"))) {
+
             throw new RuntimeException(
                     "Account type must be SAVINGS or CURRENT");
         }
@@ -69,19 +73,24 @@ public class AccountService {
     }
 
     public Account getAccountById(Long id) {
+
         return accountRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Account not found"));
+                .orElseThrow(() ->
+                        new RuntimeException("Account not found"));
     }
 
     public Account getAccountByNumber(String accountNumber) {
+
         return accountRepository.findByAccountNumber(accountNumber)
-                .orElseThrow(() -> new RuntimeException("Account not found"));
+                .orElseThrow(() ->
+                        new RuntimeException("Account not found"));
     }
 
     public List<Account> getAccountsByCustomerId(Long customerId) {
         return accountRepository.findByCustomerId(customerId);
     }
 
+    // DEPOSIT
     @Transactional
     public Account deposit(String accountNumber, BigDecimal amount) {
 
@@ -96,6 +105,7 @@ public class AccountService {
         }
 
         account.setBalance(account.getBalance().add(amount));
+
         Account savedAccount = accountRepository.save(account);
 
         recordTransaction(accountNumber, "DEPOSIT", amount);
@@ -103,6 +113,7 @@ public class AccountService {
         return savedAccount;
     }
 
+    // WITHDRAWAL
     @Transactional
     public Account withdraw(String accountNumber, BigDecimal amount) {
 
@@ -121,6 +132,7 @@ public class AccountService {
         }
 
         account.setBalance(account.getBalance().subtract(amount));
+
         Account savedAccount = accountRepository.save(account);
 
         recordTransaction(accountNumber, "WITHDRAWAL", amount);
@@ -128,6 +140,75 @@ public class AccountService {
         return savedAccount;
     }
 
+    // FUND TRANSFER
+    @Transactional
+    public void transferBalance(
+            String senderNumber,
+            String receiverNumber,
+            BigDecimal amount) {
+
+        if (senderNumber == null || senderNumber.isBlank()
+                || receiverNumber == null || receiverNumber.isBlank()) {
+            throw new RuntimeException("Account numbers are required");
+        }
+
+        if (senderNumber.equals(receiverNumber)) {
+            throw new RuntimeException(
+                    "Sender and receiver cannot be the same");
+        }
+
+        if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new RuntimeException("Transfer amount must be positive");
+        }
+
+        // Lock accounts in a consistent order
+        String first = senderNumber.compareTo(receiverNumber) < 0
+                ? senderNumber : receiverNumber;
+
+        String second = senderNumber.compareTo(receiverNumber) < 0
+                ? receiverNumber : senderNumber;
+
+        Account firstAccount = accountRepository
+                .findByAccountNumberForUpdate(first)
+                .orElseThrow(() ->
+                        new RuntimeException("Account not found: " + first));
+
+        Account secondAccount = accountRepository
+                .findByAccountNumberForUpdate(second)
+                .orElseThrow(() ->
+                        new RuntimeException("Account not found: " + second));
+
+        Account sender = senderNumber.equals(first)
+                ? firstAccount : secondAccount;
+
+        Account receiver = receiverNumber.equals(first)
+                ? firstAccount : secondAccount;
+
+        if (!"ACTIVE".equals(sender.getStatus())
+                || !"ACTIVE".equals(receiver.getStatus())) {
+            throw new RuntimeException("Both accounts must be active");
+        }
+
+        if (sender.getBalance().compareTo(amount) < 0) {
+            throw new RuntimeException("Insufficient account balance");
+        }
+
+        // Deduct from sender
+        sender.setBalance(sender.getBalance().subtract(amount));
+
+        // Add to receiver
+        receiver.setBalance(receiver.getBalance().add(amount));
+
+        // Save both account balances
+        accountRepository.save(sender);
+        accountRepository.save(receiver);
+
+        // Record transfer debit and credit
+        recordTransaction(senderNumber, "TRANSFER_DEBIT", amount);
+        recordTransaction(receiverNumber, "TRANSFER_CREDIT", amount);
+    }
+
+    // TRANSACTION HISTORY
     private void recordTransaction(
             String accountNumber,
             String transactionType,

@@ -108,3 +108,163 @@
     grid-template-columns: 1fr;
   }
 }
+
+.fund-transfer-section {
+  background: #ffffff;
+  padding: 25px;
+  margin: 25px 0;
+  border-radius: 14px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+}
+
+.transfer-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 550px;
+  margin-top: 20px;
+}
+
+.transfer-form label {
+  font-weight: 600;
+  color: #263b53;
+}
+
+.transfer-form input,
+.transfer-form select {
+  padding: 12px;
+  border: 1px solid #ccd6e0;
+  border-radius: 7px;
+  font-size: 15px;
+}
+
+.transfer-form button {
+  padding: 13px;
+  background: #147d64;
+  color: white;
+  border: none;
+  border-radius: 7px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.transfer-form button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.transfer-success {
+  color: #147d39;
+  font-weight: bold;
+}
+
+.transfer-error {
+  color: #d32f2f;
+  font-weight: bold;
+}
+
+.transfer-table-wrapper {
+  overflow-x: auto;
+}
+
+.transfer-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 15px;
+}
+
+.transfer-table th,
+.transfer-table td {
+  padding: 12px;
+  border: 1px solid #e0e6ed;
+  text-align: left;
+}
+
+.transfer-table th {
+  background: #eaf3fa;
+}
+
+
+
+.beneficiary-section {
+  background: #ffffff;
+  padding: 25px;
+  margin: 25px 0;
+  border-radius: 14px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+}
+
+.beneficiary-customer,
+.beneficiary-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 550px;
+  margin-top: 20px;
+}
+
+.beneficiary-section label {
+  font-weight: 600;
+  color: #263b53;
+}
+
+.beneficiary-section input {
+  padding: 12px;
+  border: 1px solid #ccd6e0;
+  border-radius: 7px;
+  font-size: 15px;
+}
+
+.beneficiary-section button {
+  padding: 11px 15px;
+  background: #147d64;
+  color: white;
+  border: none;
+  border-radius: 7px;
+  cursor: pointer;
+  margin: 3px;
+}
+
+.beneficiary-section button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.beneficiary-section .cancel-beneficiary {
+  background: #64748b;
+}
+
+.beneficiary-section .delete-beneficiary {
+  background: #d64545;
+}
+
+.beneficiary-success {
+  color: #147d39;
+  font-weight: bold;
+}
+
+.beneficiary-error {
+  color: #d32f2f;
+  font-weight: bold;
+}
+
+.beneficiary-table-wrapper {
+  overflow-x: auto;
+}
+
+.beneficiary-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 15px;
+}
+
+.beneficiary-table th,
+.beneficiary-table td {
+  padding: 12px;
+  border: 1px solid #e0e6ed;
+  text-align: left;
+}
+
+.beneficiary-table th {
+  background: #eaf3fa;
+}

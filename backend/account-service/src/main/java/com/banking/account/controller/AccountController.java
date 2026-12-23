@@ -26,7 +26,9 @@ public class AccountController {
 
     // Create a new account
     @PostMapping
-    public ResponseEntity<Account> createAccount(@RequestBody Account account) {
+    public ResponseEntity<Account> createAccount(
+            @RequestBody Account account) {
+
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(accountService.createAccount(account));
     }
@@ -34,19 +36,25 @@ public class AccountController {
     // Get all accounts
     @GetMapping
     public ResponseEntity<List<Account>> getAllAccounts() {
-        return ResponseEntity.ok(accountService.getAllAccounts());
+
+        return ResponseEntity.ok(
+                accountService.getAllAccounts());
     }
 
     // Get account by ID
     @GetMapping("/{id}")
-    public ResponseEntity<Account> getAccountById(@PathVariable Long id) {
-        return ResponseEntity.ok(accountService.getAccountById(id));
+    public ResponseEntity<Account> getAccountById(
+            @PathVariable Long id) {
+
+        return ResponseEntity.ok(
+                accountService.getAccountById(id));
     }
 
     // Get account by account number
     @GetMapping("/number/{accountNumber}")
     public ResponseEntity<Account> getAccountByNumber(
             @PathVariable String accountNumber) {
+
         return ResponseEntity.ok(
                 accountService.getAccountByNumber(accountNumber));
     }
@@ -55,6 +63,7 @@ public class AccountController {
     @GetMapping("/customer/{customerId}")
     public ResponseEntity<List<Account>> getAccountsByCustomerId(
             @PathVariable Long customerId) {
+
         return ResponseEntity.ok(
                 accountService.getAccountsByCustomerId(customerId));
     }
@@ -64,6 +73,7 @@ public class AccountController {
     public ResponseEntity<Account> deposit(
             @PathVariable String accountNumber,
             @RequestParam BigDecimal amount) {
+
         return ResponseEntity.ok(
                 accountService.deposit(accountNumber, amount));
     }
@@ -73,8 +83,25 @@ public class AccountController {
     public ResponseEntity<Account> withdraw(
             @PathVariable String accountNumber,
             @RequestParam BigDecimal amount) {
+
         return ResponseEntity.ok(
                 accountService.withdraw(accountNumber, amount));
+    }
+
+    // Transfer money between two accounts
+    @PostMapping("/internal/transfer")
+    public ResponseEntity<String> transferBalance(
+            @RequestParam String senderAccountNumber,
+            @RequestParam String receiverAccountNumber,
+            @RequestParam BigDecimal amount) {
+
+        accountService.transferBalance(
+                senderAccountNumber,
+                receiverAccountNumber,
+                amount);
+
+        return ResponseEntity.ok(
+                "Money transferred successfully");
     }
 
     // Handle errors
