@@ -42,6 +42,7 @@ public class BeneficiaryService {
     public List<Beneficiary> getBeneficiaries(Long customerId) {
         return repository.findByCustomerId(customerId);
     }
+   
 
     public Beneficiary updateBeneficiary(
             Long id, BeneficiaryRequest request) {
@@ -69,5 +70,8 @@ public class BeneficiaryService {
                     new RuntimeException("Beneficiary not found"));
 
         repository.delete(beneficiary);
+    }
+    public List<Beneficiary> getAllBeneficiaries() {
+        return repository.findAll();
     }
 }

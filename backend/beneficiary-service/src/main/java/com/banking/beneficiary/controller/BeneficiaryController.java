@@ -1,10 +1,19 @@
+
 package com.banking.beneficiary.controller;
 
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 import com.banking.beneficiary.dto.BeneficiaryRequest;
 import com.banking.beneficiary.entity.Beneficiary;
@@ -32,10 +41,17 @@ public class BeneficiaryController {
                 .body(service.addBeneficiary(request));
     }
 
+    // Get all beneficiaries
+    @GetMapping
+    public ResponseEntity<List<Beneficiary>> getAllBeneficiaries() {
+
+        return ResponseEntity.ok(service.getAllBeneficiaries());
+    }
+
     // Get beneficiaries by customer ID
     @GetMapping("/customer/{customerId}")
     public ResponseEntity<List<Beneficiary>> getBeneficiaries(
-            @PathVariable Long customerId) {
+            @PathVariable("customerId") Long customerId) {
 
         return ResponseEntity.ok(
                 service.getBeneficiaries(customerId));
@@ -44,7 +60,7 @@ public class BeneficiaryController {
     // Update beneficiary
     @PutMapping("/{id}")
     public ResponseEntity<Beneficiary> updateBeneficiary(
-            @PathVariable Long id,
+            @PathVariable("id") Long id,
             @Valid @RequestBody BeneficiaryRequest request) {
 
         return ResponseEntity.ok(
@@ -54,7 +70,7 @@ public class BeneficiaryController {
     // Delete beneficiary
     @DeleteMapping("/{id}")
     public ResponseEntity<String> deleteBeneficiary(
-            @PathVariable Long id) {
+            @PathVariable("id") Long id) {
 
         service.deleteBeneficiary(id);
 

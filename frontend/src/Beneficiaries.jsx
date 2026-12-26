@@ -27,9 +27,8 @@ function Beneficiaries() {
 
     try {
       setError("");
-      const response = await fetch(
-        `${API}/customer/${customerId}`
-      );
+
+      const response = await fetch(`${API}/customer/${customerId}`);
 
       if (!response.ok) {
         throw new Error("Unable to load beneficiaries.");
@@ -60,6 +59,7 @@ function Beneficiaries() {
       bankName: "",
       ifscCode: ""
     });
+
     setEditingId(null);
   };
 
@@ -84,9 +84,7 @@ function Beneficiaries() {
     setLoading(true);
 
     try {
-      const url = editingId
-        ? `${API}/${editingId}`
-        : API;
+      const url = editingId ? `${API}/${editingId}` : API;
 
       const response = await fetch(url, {
         method: editingId ? "PUT" : "POST",
@@ -163,87 +161,135 @@ function Beneficiaries() {
   };
 
   return (
-    <section className="beneficiary-section">
-      <h2>👥 Beneficiary Management</h2>
-      <p>Save and manage beneficiary bank account details.</p>
+    <section className="management-page beneficiaries-page">
+      <div className="management-heading">
+        <div>
+          <h1>👤 Beneficiary Management</h1>
+          <p>Save and manage beneficiary bank account details.</p>
+        </div>
+        <div className="management-heading-icon">👥</div>
+      </div>
 
-      <div className="beneficiary-customer">
-        <label>Customer ID</label>
-        <input
-          type="number"
-          min="1"
-          value={customerId}
-          onChange={(e) => setCustomerId(e.target.value)}
-        />
+      <div className="customer-selector">
+        <div className="management-field">
+          <label>Customer ID</label>
+          <input
+            type="number"
+            min="1"
+            value={customerId}
+            onChange={(e) => setCustomerId(e.target.value)}
+            placeholder="Enter customer ID"
+          />
+        </div>
 
-        <button type="button" onClick={loadBeneficiaries}>
+        <button
+          type="button"
+          className="primary-action"
+          onClick={loadBeneficiaries}
+        >
           Load Beneficiaries
         </button>
       </div>
 
-      <form className="beneficiary-form" onSubmit={handleSubmit}>
-        <h3>{editingId ? "Update Beneficiary" : "Add New Beneficiary"}</h3>
+      <form className="management-form" onSubmit={handleSubmit}>
+        <div className="management-form-heading">
+          <h2>{editingId ? "Update Beneficiary" : "Add New Beneficiary"}</h2>
+          <p>Enter the beneficiary's bank account information.</p>
+        </div>
 
-        <label>Beneficiary Name</label>
-        <input
-          name="beneficiaryName"
-          value={form.beneficiaryName}
-          onChange={handleChange}
-          placeholder="Enter beneficiary name"
-          required
-        />
+        <div className="management-fields">
+          <div className="management-field">
+            <label>Beneficiary Name</label>
+            <input
+              name="beneficiaryName"
+              value={form.beneficiaryName}
+              onChange={handleChange}
+              placeholder="Enter beneficiary name"
+              required
+            />
+          </div>
 
-        <label>Account Number</label>
-        <input
-          name="accountNumber"
-          value={form.accountNumber}
-          onChange={handleChange}
-          placeholder="Enter account number"
-          required
-        />
+          <div className="management-field">
+            <label>Account Number</label>
+            <input
+              name="accountNumber"
+              value={form.accountNumber}
+              onChange={handleChange}
+              placeholder="Enter account number"
+              required
+            />
+          </div>
 
-        <label>Bank Name</label>
-        <input
-          name="bankName"
-          value={form.bankName}
-          onChange={handleChange}
-          placeholder="Enter bank name"
-          required
-        />
+          <div className="management-field">
+            <label>Bank Name</label>
+            <input
+              name="bankName"
+              value={form.bankName}
+              onChange={handleChange}
+              placeholder="Enter bank name"
+              required
+            />
+          </div>
 
-        <label>IFSC Code</label>
-        <input
-          name="ifscCode"
-          value={form.ifscCode}
-          onChange={handleChange}
-          placeholder="Example: SBIN0001234"
-          maxLength="11"
-          required
-        />
+          <div className="management-field">
+            <label>IFSC Code</label>
+            <input
+              name="ifscCode"
+              value={form.ifscCode}
+              onChange={handleChange}
+              placeholder="Example: SBIN0001234"
+              maxLength="11"
+              required
+            />
+          </div>
+        </div>
 
-        <button type="submit" disabled={loading}>
-          {loading
-            ? "Please wait..."
-            : editingId
-              ? "Update Beneficiary"
-              : "Add Beneficiary"}
-        </button>
-
-        {editingId && (
-          <button type="button" className="cancel-beneficiary"
-            onClick={resetForm}>
-            Cancel Edit
+        <div className="management-form-actions">
+          <button
+            type="submit"
+            className="primary-action"
+            disabled={loading}
+          >
+            {loading
+              ? "Please wait..."
+              : editingId
+                ? "Update Beneficiary"
+                : "+ Add Beneficiary"}
           </button>
-        )}
+
+          {editingId && (
+            <button
+              type="button"
+              className="secondary-action"
+              onClick={resetForm}
+            >
+              Cancel Edit
+            </button>
+          )}
+        </div>
       </form>
 
-      {message && <p className="beneficiary-success">{message}</p>}
-      {error && <p className="beneficiary-error">{error}</p>}
+      {message && (
+        <div className="management-message success">{message}</div>
+      )}
 
-      <h3>Saved Beneficiaries</h3>
+      {error && (
+        <div className="management-message error">{error}</div>
+      )}
 
-      <div className="beneficiary-table-wrapper">
-        <table className="beneficiary-table">
+      <div className="management-list-heading">
+        <div>
+          <h2>Saved Beneficiaries</h2>
+          <p>Beneficiary accounts registered under this customer.</p>
+        </div>
+
+        <div className="management-count">
+          Total: <strong>{beneficiaries.length}</strong>
+        </div>
+      </div>
+
+      <div className="management-table-wrapper">
+        <table className="management-table">
           <thead>
             <tr>
               <th>ID</th>
@@ -264,22 +310,32 @@ function Beneficiaries() {
                 <td>{item.bankName}</td>
                 <td>{item.ifscCode}</td>
                 <td>
-                  <button onClick={() => handleEdit(item)}>
-                    Edit
-                  </button>
-                  <button
-                    className="delete-beneficiary"
-                    onClick={() => handleDelete(item.id)}
-                  >
-                    Delete
-                  </button>
+                  <div className="table-actions">
+                    <button
+                      className="small-action edit-action"
+                      type="button"
+                      onClick={() => handleEdit(item)}
+                    >
+                      Edit
+                    </button>
+
+                    <button
+                      className="small-action delete-action"
+                      type="button"
+                      onClick={() => handleDelete(item.id)}
+                    >
+                      Delete
+                    </button>
+                  </div>
                 </td>
               </tr>
             ))}
 
             {beneficiaries.length === 0 && (
               <tr>
-                <td colSpan="6">No beneficiaries found.</td>
+                <td colSpan="6" className="empty-table">
+                  No beneficiaries found.
+                </td>
               </tr>
             )}
           </tbody>

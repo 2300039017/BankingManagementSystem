@@ -2,7 +2,7 @@
 import { useState } from "react";
 import "./App.css";
 import Dashboard from "./Dashboard";
-
+import AdminDashboard from "./AdminDashboard";
 const API = "http://localhost:8081/api/auth";
 
 function App() {
@@ -81,8 +81,14 @@ function App() {
 
   // Display dashboard after successful login
   if (isAuthenticated) {
+    const role = localStorage.getItem("role");
+
+    if (role === "ADMIN") {
+        return <AdminDashboard onLogout={handleLogout} />;
+    }
+
     return <Dashboard onLogout={handleLogout} />;
-  }
+}
 
   return (
     <div className="page">

@@ -13,11 +13,10 @@ function Customers() {
 
   const [editingId, setEditingId] = useState(null);
   const [message, setMessage] = useState("");
+  const [messageType, setMessageType] = useState("success");
 
-  // Reference to Customer form
   const formRef = useRef(null);
 
-  // Load all customers
   async function loadCustomers() {
     try {
       const response = await fetch(API);
@@ -28,8 +27,8 @@ function Customers() {
 
       const data = await response.json();
       setCustomers(data);
-
     } catch (error) {
+      setMessageType("error");
       setMessage("Cannot connect to Customer Service.");
     }
   }
@@ -38,7 +37,6 @@ function Customers() {
     loadCustomers();
   }, []);
 
-  // Clear form
   function clearForm() {
     setFullName("");
     setEmail("");
@@ -47,7 +45,6 @@ function Customers() {
     setEditingId(null);
   }
 
-  // Add or Update customer
   async function handleSubmit(e) {
     e.preventDefault();
     setMessage("");
@@ -61,9 +58,7 @@ function Customers() {
 
     try {
       const response = await fetch(
-        editingId !== null
-          ? `${API}/${editingId}`
-          : API,
+        editingId !== null ? `${API}/${editingId}` : API,
         {
           method: editingId !== null ? "PUT" : "POST",
           headers: {
@@ -74,6 +69,7 @@ function Customers() {
       );
 
       if (response.ok) {
+        setMessageType("success");
         setMessage(
           editingId !== null
             ? "Customer updated successfully!"
@@ -82,18 +78,17 @@ function Customers() {
 
         clearForm();
         await loadCustomers();
-
       } else {
         const error = await response.text();
+        setMessageType("error");
         setMessage(error || "Operation failed.");
       }
-
     } catch (error) {
+      setMessageType("error");
       setMessage("Cannot connect to Customer Service.");
     }
   }
 
-  // Edit customer
   function handleEdit(customer) {
     setEditingId(customer.id);
     setFullName(customer.fullName);
@@ -102,22 +97,18 @@ function Customers() {
     setAddress(customer.address || "");
     setMessage("");
 
-    // Scroll directly to Customer form
     formRef.current?.scrollIntoView({
       behavior: "smooth",
       block: "center"
     });
   }
 
-  // Delete customer
   async function handleDelete(id) {
     const confirmDelete = window.confirm(
       "Are you sure you want to delete this customer?"
     );
 
-    if (!confirmDelete) {
-      return;
-    }
+    if (!confirmDelete) return;
 
     try {
       const response = await fetch(`${API}/${id}`, {
@@ -125,6 +116,7 @@ function Customers() {
       });
 
       if (response.ok) {
+        setMessageType("success");
         setMessage("Customer deleted successfully!");
 
         if (editingId === id) {
@@ -132,128 +124,140 @@ function Customers() {
         }
 
         await loadCustomers();
-
       } else {
+        setMessageType("error");
         setMessage("Unable to delete customer.");
       }
-
     } catch (error) {
+      setMessageType("error");
       setMessage("Cannot connect to Customer Service.");
     }
   }
 
   return (
-    <div style={{ padding: "25px" }}>
+    <section className="management-page customers-page">
 
-      <h1>Customer Management</h1>
+      {/* PAGE HEADING */}
+      <div className="management-heading">
+        <div>
+          <h1>👥 Customer Management</h1>
+          <p>Add, edit, update and manage customer profiles.</p>
+        </div>
 
-      <p>Add, edit, update and delete customer profiles.</p>
+        <div className="management-heading-icon">
+          👤
+        </div>
+      </div>
 
-      {/* Customer Form */}
-
+      {/* CUSTOMER FORM */}
       <form
         ref={formRef}
+        className="management-form"
         onSubmit={handleSubmit}
-        style={{
-          background: "#ffffff",
-          padding: "25px",
-          marginTop: "25px",
-          marginBottom: "30px",
-          borderRadius: "12px"
-        }}
       >
+        <div className="management-form-heading">
+          <h2>
+            {editingId !== null
+              ? "Update Customer"
+              : "Add New Customer"}
+          </h2>
 
-        <h2>
-          {editingId !== null
-            ? "Update Customer"
-            : "Add New Customer"}
-        </h2>
+          <p>
+            Enter the customer's personal and contact information.
+          </p>
+        </div>
 
-        <p>Full Name</p>
+        <div className="management-fields">
 
-        <input
-          type="text"
-          placeholder="Enter full name"
-          value={fullName}
-          onChange={(e) => setFullName(e.target.value)}
-          required
-        />
+          <div className="management-field">
+            <label>Full Name</label>
+            <input
+              type="text"
+              placeholder="Enter full name"
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
+              required
+            />
+          </div>
 
-        <p>Email</p>
+          <div className="management-field">
+            <label>Email Address</label>
+            <input
+              type="email"
+              placeholder="Enter email address"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+              disabled={editingId !== null}
+            />
+          </div>
 
-        <input
-          type="email"
-          placeholder="Enter email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-          disabled={editingId !== null}
-        />
+          <div className="management-field">
+            <label>Phone Number</label>
+            <input
+              type="tel"
+              placeholder="Enter phone number"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+            />
+          </div>
 
-        <p>Phone</p>
+          <div className="management-field">
+            <label>Address</label>
+            <input
+              type="text"
+              placeholder="Enter address"
+              value={address}
+              onChange={(e) => setAddress(e.target.value)}
+            />
+          </div>
 
-        <input
-          type="tel"
-          placeholder="Enter phone number"
-          value={phone}
-          onChange={(e) => setPhone(e.target.value)}
-        />
+        </div>
 
-        <p>Address</p>
-
-        <input
-          type="text"
-          placeholder="Enter address"
-          value={address}
-          onChange={(e) => setAddress(e.target.value)}
-        />
-
-        <br /><br />
-
-        <button type="submit">
-          {editingId !== null
-            ? "Update Customer"
-            : "Add Customer"}
-        </button>
-
-        {editingId !== null && (
+        <div className="management-form-actions">
           <button
-            type="button"
-            onClick={clearForm}
-            style={{ marginLeft: "10px" }}
+            type="submit"
+            className="primary-action"
           >
-            Cancel
+            {editingId !== null
+              ? "Update Customer"
+              : "+ Add Customer"}
           </button>
-        )}
 
+          {editingId !== null && (
+            <button
+              type="button"
+              className="secondary-action"
+              onClick={clearForm}
+            >
+              Cancel
+            </button>
+          )}
+        </div>
       </form>
 
-      {/* Success or Error Message */}
-
+      {/* SUCCESS AND ERROR MESSAGE */}
       {message && (
-        <p style={{ marginBottom: "20px" }}>
+        <div className={`management-message ${messageType}`}>
           {message}
-        </p>
+        </div>
       )}
 
-      {/* Customer List */}
+      {/* CUSTOMER LIST HEADING */}
+      <div className="management-list-heading">
+        <div>
+          <h2>Customer List</h2>
+          <p>View and manage registered customer profiles.</p>
+        </div>
 
-      <h2>Customer List</h2>
+        <div className="management-count">
+          Total Customers: <strong>{customers.length}</strong>
+        </div>
+      </div>
 
-      <p>Total Customers: {customers.length}</p>
-
-      <div style={{ overflowX: "auto" }}>
-
-        <table
-          border="1"
-          cellPadding="10"
-          style={{
-            width: "100%",
-            borderCollapse: "collapse",
-            background: "#ffffff",
-            marginTop: "15px"
-          }}
-        >
+      {/* CUSTOMER TABLE */}
+      <div className="management-table-wrapper">
+        <table className="management-table">
 
           <thead>
             <tr>
@@ -267,59 +271,50 @@ function Customers() {
           </thead>
 
           <tbody>
-
             {customers.map((customer) => (
-
               <tr key={customer.id}>
-
                 <td>{customer.id}</td>
-
                 <td>{customer.fullName}</td>
-
                 <td>{customer.email}</td>
-
                 <td>{customer.phone}</td>
-
                 <td>{customer.address}</td>
 
                 <td>
-                  <button
-                    type="button"
-                    onClick={() => handleEdit(customer)}
-                  >
-                    Edit
-                  </button>
+                  <div className="table-actions">
+                    <button
+                      type="button"
+                      className="small-action edit-action"
+                      onClick={() => handleEdit(customer)}
+                    >
+                      Edit
+                    </button>
 
-                  <button
-                    type="button"
-                    onClick={() => handleDelete(customer.id)}
-                    style={{ marginLeft: "8px" }}
-                  >
-                    Delete
-                  </button>
+                    <button
+                      type="button"
+                      className="small-action delete-action"
+                      onClick={() => handleDelete(customer.id)}
+                    >
+                      Delete
+                    </button>
+                  </div>
                 </td>
-
               </tr>
-
             ))}
 
             {customers.length === 0 && (
               <tr>
-                <td colSpan="6" style={{ textAlign: "center" }}>
+                <td colSpan="6" className="empty-table">
                   No customers found.
                 </td>
               </tr>
             )}
-
           </tbody>
 
         </table>
-
       </div>
 
-    </div>
+    </section>
   );
 }
 
 export default Customers;
-

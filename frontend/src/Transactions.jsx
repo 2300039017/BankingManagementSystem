@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 
 const API = "http://localhost:8084/api/transactions";
@@ -22,9 +21,9 @@ function Transactions() {
       }
 
       const data = await response.json();
-      setTransactions(data);
+      setTransactions(Array.isArray(data) ? data : []);
     } catch (error) {
-      setMessage("Cannot connect to Transaction Service.");
+      setMessage("Cannot connect to Transaction Service. Please check whether it is running.");
     } finally {
       setLoading(false);
     }
@@ -35,9 +34,11 @@ function Transactions() {
   }, []);
 
   const filteredTransactions = transactions.filter((transaction) => {
-    const matchesSearch = transaction.accountNumber
+    const accountNumber = String(transaction.accountNumber || "");
+
+    const matchesSearch = accountNumber
       .toLowerCase()
-      .includes(search.toLowerCase());
+      .includes(search.toLowerCase().trim());
 
     const matchesFilter =
       filter === "ALL" ||
@@ -48,170 +49,232 @@ function Transactions() {
 
   const totalDeposits = transactions
     .filter((t) => t.transactionType === "DEPOSIT")
-    .reduce((sum, t) => sum + Number(t.amount), 0);
+    .reduce((sum, t) => sum + Number(t.amount || 0), 0);
 
   const totalWithdrawals = transactions
     .filter((t) => t.transactionType === "WITHDRAWAL")
-    .reduce((sum, t) => sum + Number(t.amount), 0);
+    .reduce((sum, t) => sum + Number(t.amount || 0), 0);
+
+  const formatAmount = (amount) =>
+    Number(amount || 0).toLocaleString("en-IN", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+
+  const formatDate = (dateValue) => {
+    if (!dateValue) return "—";
+
+    const date = new Date(dateValue);
+
+    if (Number.isNaN(date.getTime())) return "—";
+
+    return date.toLocaleString("en-IN", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit"
+    });
+  };
+
+  const getTransactionClass = (type) => {
+    if (type === "DEPOSIT" || type === "TRANSFER_CREDIT") {
+      return "transaction-deposit";
+    }
+
+    if (type === "WITHDRAWAL" || type === "TRANSFER_DEBIT") {
+      return "transaction-withdrawal";
+    }
+
+    return "transaction-other";
+  };
 
   return (
-    <div style={{ padding: "25px" }}>
-      <h1>Transaction History</h1>
-      <p>View and manage your banking transactions.</p>
+    <section className="transactions-page">
 
-      <div style={{
-        display: "flex",
-        gap: "20px",
-        flexWrap: "wrap",
-        margin: "25px 0"
-      }}>
-        <div style={cardStyle}>
-          <h3>Total Transactions</h3>
-          <h2>{transactions.length}</h2>
+      {/* Page Heading */}
+      <div className="transactions-heading">
+        <div>
+          <h1>Transaction History</h1>
+          <p>View and track all your banking transactions.</p>
         </div>
 
-        <div style={cardStyle}>
-          <h3>Total Deposits</h3>
-          <h2 style={{ color: "green" }}>
-            ₹{totalDeposits.toFixed(2)}
-          </h2>
-        </div>
-
-        <div style={cardStyle}>
-          <h3>Total Withdrawals</h3>
-          <h2 style={{ color: "red" }}>
-            ₹{totalWithdrawals.toFixed(2)}
-          </h2>
-        </div>
-      </div>
-
-      <div style={{
-        display: "flex",
-        gap: "12px",
-        flexWrap: "wrap",
-        marginBottom: "20px"
-      }}>
-        <input
-          type="text"
-          placeholder="Search account number"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          style={inputStyle}
-        />
-
-        <select
-          value={filter}
-          onChange={(e) => setFilter(e.target.value)}
-          style={inputStyle}
+        <button
+          type="button"
+          className="transactions-refresh"
+          onClick={loadTransactions}
+          disabled={loading}
         >
-          <option value="ALL">All Transactions</option>
-          <option value="DEPOSIT">Deposits</option>
-          <option value="WITHDRAWAL">Withdrawals</option>
-        </select>
-
-        <button onClick={loadTransactions} style={buttonStyle}>
-          Refresh
+          {loading ? "Refreshing..." : "↻ Refresh"}
         </button>
       </div>
 
-      {message && (
-        <p style={{ color: "red" }}>{message}</p>
-      )}
+      {/* Summary Cards */}
+      <div className="transaction-summary">
 
-      {loading ? (
-        <p>Loading transactions...</p>
-      ) : (
-        <div style={{ overflowX: "auto" }}>
-          <table style={{
-            width: "100%",
-            borderCollapse: "collapse",
-            background: "white"
-          }}>
-            <thead>
-              <tr style={{ background: "#eaf1ff" }}>
-                <th style={cellStyle}>ID</th>
-                <th style={cellStyle}>Account Number</th>
-                <th style={cellStyle}>Type</th>
-                <th style={cellStyle}>Amount</th>
-                <th style={cellStyle}>Date & Time</th>
-                <th style={cellStyle}>Status</th>
-              </tr>
-            </thead>
-
-            <tbody>
-              {filteredTransactions.map((transaction) => (
-                <tr key={transaction.id}>
-                  <td style={cellStyle}>{transaction.id}</td>
-                  <td style={cellStyle}>
-                    {transaction.accountNumber}
-                  </td>
-                  <td style={cellStyle}>
-                    {transaction.transactionType}
-                  </td>
-                  <td style={cellStyle}>
-                    ₹{Number(transaction.amount).toFixed(2)}
-                  </td>
-                  <td style={cellStyle}>
-                    {new Date(transaction.transactionDate)
-                      .toLocaleString()}
-                  </td>
-                  <td style={cellStyle}>
-                    <span style={{
-                      color: transaction.status === "SUCCESS"
-                        ? "green" : "red",
-                      fontWeight: "bold"
-                    }}>
-                      {transaction.status}
-                    </span>
-                  </td>
-                </tr>
-              ))}
-
-              {filteredTransactions.length === 0 && (
-                <tr>
-                  <td colSpan="6" style={{
-                    ...cellStyle,
-                    textAlign: "center"
-                  }}>
-                    No transactions found.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
+        <div className="transaction-summary-card">
+          <div className="transaction-card-icon total-icon">
+            ⇄
+          </div>
+          <div>
+            <p>Total Transactions</p>
+            <h2>{transactions.length}</h2>
+          </div>
         </div>
-      )}
-    </div>
+
+        <div className="transaction-summary-card">
+          <div className="transaction-card-icon deposit-icon">
+            ↓
+          </div>
+          <div>
+            <p>Total Deposits</p>
+            <h2 className="deposit-amount">
+              ₹{formatAmount(totalDeposits)}
+            </h2>
+          </div>
+        </div>
+
+        <div className="transaction-summary-card">
+          <div className="transaction-card-icon withdrawal-icon">
+            ↑
+          </div>
+          <div>
+            <p>Total Withdrawals</p>
+            <h2 className="withdrawal-amount">
+              ₹{formatAmount(totalWithdrawals)}
+            </h2>
+          </div>
+        </div>
+
+      </div>
+
+      {/* Transaction List */}
+      <div className="transactions-content">
+
+        <div className="transactions-list-heading">
+          <div>
+            <h2>All Transactions</h2>
+            <p>
+              Showing {filteredTransactions.length} of {transactions.length} transactions
+            </p>
+          </div>
+        </div>
+
+        {/* Search and Filter */}
+        <div className="transactions-toolbar">
+
+          <div className="transaction-search">
+            <span>⌕</span>
+            <input
+              type="text"
+              placeholder="Search account number..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+          </div>
+
+          <select
+            className="transaction-filter"
+            value={filter}
+            onChange={(e) => setFilter(e.target.value)}
+          >
+            <option value="ALL">All Transactions</option>
+            <option value="DEPOSIT">Deposits</option>
+            <option value="WITHDRAWAL">Withdrawals</option>
+            <option value="TRANSFER_DEBIT">Transfer Debits</option>
+            <option value="TRANSFER_CREDIT">Transfer Credits</option>
+          </select>
+
+        </div>
+
+        {message && (
+          <div className="transactions-error">
+            {message}
+          </div>
+        )}
+
+        {loading ? (
+          <div className="transactions-empty">
+            Loading transactions...
+          </div>
+        ) : (
+          <div className="transactions-table-wrapper">
+
+            <table className="transactions-table">
+
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Account Number</th>
+                  <th>Transaction Type</th>
+                  <th>Amount</th>
+                  <th>Date & Time</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                {filteredTransactions.map((transaction) => (
+                  <tr key={transaction.id}>
+
+                    <td className="transaction-id">
+                      #{transaction.id}
+                    </td>
+
+                    <td className="transaction-account">
+                      {transaction.accountNumber}
+                    </td>
+
+                    <td>
+                      <span className={`transaction-type ${getTransactionClass(transaction.transactionType)}`}>
+                        {String(transaction.transactionType || "OTHER").replaceAll("_", " ")}
+                      </span>
+                    </td>
+
+                    <td className="transaction-amount">
+                      ₹{formatAmount(transaction.amount)}
+                    </td>
+
+                    <td className="transaction-date">
+                      {formatDate(transaction.transactionDate)}
+                    </td>
+
+                    <td>
+                      <span className={`transaction-status ${
+                        transaction.status === "SUCCESS"
+                          ? "transaction-success"
+                          : "transaction-failed"
+                      }`}>
+                        {transaction.status || "UNKNOWN"}
+                      </span>
+                    </td>
+
+                  </tr>
+                ))}
+
+                {filteredTransactions.length === 0 && (
+                  <tr>
+                    <td colSpan="6">
+                      <div className="transactions-empty">
+                        <span>📋</span>
+                        <h3>No transactions found</h3>
+                        <p>Try changing your search or filter.</p>
+                      </div>
+                    </td>
+                  </tr>
+                )}
+
+              </tbody>
+
+            </table>
+
+          </div>
+        )}
+
+      </div>
+
+    </section>
   );
 }
-
-const cardStyle = {
-  background: "#edf4ff",
-  padding: "20px",
-  borderRadius: "12px",
-  minWidth: "180px",
-  flex: "1"
-};
-
-const inputStyle = {
-  padding: "12px",
-  border: "1px solid #ccc",
-  borderRadius: "8px"
-};
-
-const buttonStyle = {
-  padding: "12px 22px",
-  background: "#2563eb",
-  color: "white",
-  border: "none",
-  borderRadius: "8px",
-  cursor: "pointer"
-};
-
-const cellStyle = {
-  padding: "13px",
-  border: "1px solid #ddd",
-  textAlign: "left"
-};
 
 export default Transactions;

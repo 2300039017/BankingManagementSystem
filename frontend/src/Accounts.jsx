@@ -11,24 +11,23 @@ function Accounts() {
   const [messageType, setMessageType] = useState("");
   const [amounts, setAmounts] = useState({});
 
-  // Display success and error messages
   function showMessage(text, type = "success") {
     setMessage(text);
     setMessageType(type);
   }
 
-  // Read error message from backend
   async function getErrorMessage(response) {
     const data = await response.json().catch(() => null);
 
     if (data?.message) {
-      return data.message.replace(/^\d{3}\s+[A-Z_]+\s+"/, "").replace(/"$/, "");
+      return data.message
+        .replace(/^\d{3}\s+[A-Z_]+\s+"/, "")
+        .replace(/"$/, "");
     }
 
     return data?.error || "Operation failed. Please try again.";
   }
 
-  // Load all accounts
   async function loadAccounts() {
     try {
       const response = await fetch(API);
@@ -39,7 +38,6 @@ function Accounts() {
 
       const data = await response.json();
       setAccounts(data);
-
     } catch (error) {
       showMessage("Cannot connect to Account Service.", "error");
     }
@@ -49,10 +47,8 @@ function Accounts() {
     loadAccounts();
   }, []);
 
-  // Create account
   async function createAccount(e) {
     e.preventDefault();
-
     showMessage("");
 
     try {
@@ -72,18 +68,15 @@ function Accounts() {
       }
 
       showMessage("Account created successfully!");
-
       setCustomerId("");
       setAccountType("SAVINGS");
 
       await loadAccounts();
-
     } catch (error) {
       showMessage(error.message, "error");
     }
   }
 
-  // Deposit and Withdraw
   async function handleTransaction(accountNumber, type) {
     const amount = Number(amounts[accountNumber]);
 
@@ -95,9 +88,7 @@ function Accounts() {
     try {
       const response = await fetch(
         `${API}/${type}/${accountNumber}?amount=${amount}`,
-        {
-          method: "POST"
-        }
+        { method: "POST" }
       );
 
       if (!response.ok) {
@@ -116,97 +107,77 @@ function Accounts() {
       });
 
       await loadAccounts();
-
     } catch (error) {
       showMessage(error.message, "error");
     }
   }
 
   return (
-    <div style={{ padding: "25px" }}>
+    <section className="management-page accounts-page">
+      <div className="management-heading">
+        <div>
+          <h1>🏦 Account Management</h1>
+          <p>Create bank accounts and manage account balances.</p>
+        </div>
+        <div className="management-heading-icon">🏦</div>
+      </div>
 
-      <h1>Account Management</h1>
+      <form className="management-form" onSubmit={createAccount}>
+        <div className="management-form-heading">
+          <h2>Open New Account</h2>
+          <p>Enter the customer details to create a bank account.</p>
+        </div>
 
-      <p>Create bank accounts and manage account balances.</p>
+        <div className="management-fields">
+          <div className="management-field">
+            <label>Customer ID</label>
+            <input
+              type="number"
+              placeholder="Enter existing customer ID"
+              value={customerId}
+              onChange={(e) => setCustomerId(e.target.value)}
+              required
+              min="1"
+            />
+          </div>
 
-      {/* Create Account Form */}
+          <div className="management-field">
+            <label>Account Type</label>
+            <select
+              value={accountType}
+              onChange={(e) => setAccountType(e.target.value)}
+            >
+              <option value="SAVINGS">Savings Account</option>
+              <option value="CURRENT">Current Account</option>
+            </select>
+          </div>
+        </div>
 
-      <form
-        onSubmit={createAccount}
-        style={{
-          background: "#ffffff",
-          padding: "25px",
-          marginTop: "20px",
-          marginBottom: "25px",
-          borderRadius: "12px"
-        }}
-      >
-
-        <h2>Open New Account</h2>
-
-        <p>Customer ID</p>
-
-        <input
-          type="number"
-          placeholder="Enter existing customer ID"
-          value={customerId}
-          onChange={(e) => setCustomerId(e.target.value)}
-          required
-          min="1"
-        />
-
-        <p>Account Type</p>
-
-        <select
-          value={accountType}
-          onChange={(e) => setAccountType(e.target.value)}
-        >
-          <option value="SAVINGS">Savings Account</option>
-          <option value="CURRENT">Current Account</option>
-        </select>
-
-        <br /><br />
-
-        <button type="submit">
-          Create Account
-        </button>
-
+        <div className="management-form-actions">
+          <button className="primary-action" type="submit">
+            + Create Account
+          </button>
+        </div>
       </form>
 
-      {/* Success and Error Message */}
-
       {message && (
-        <p
-          style={{
-            marginBottom: "20px",
-            padding: "12px",
-            borderRadius: "8px",
-            background: messageType === "error" ? "#ffe5e5" : "#e5f8eb",
-            color: messageType === "error" ? "#c62828" : "#207a3c"
-          }}
-        >
+        <div className={`management-message ${messageType}`}>
           {message}
-        </p>
+        </div>
       )}
 
-      {/* Account List */}
+      <div className="management-list-heading">
+        <div>
+          <h2>All Bank Accounts</h2>
+          <p>View and manage registered bank accounts.</p>
+        </div>
+        <div className="management-count">
+          Total Accounts: <strong>{accounts.length}</strong>
+        </div>
+      </div>
 
-      <h2>All Bank Accounts</h2>
-
-      <p>Total Accounts: {accounts.length}</p>
-
-      <div style={{ overflowX: "auto" }}>
-
-        <table
-          border="1"
-          cellPadding="10"
-          style={{
-            width: "100%",
-            borderCollapse: "collapse",
-            background: "#ffffff"
-          }}
-        >
-
+      <div className="management-table-wrapper">
+        <table className="management-table">
           <thead>
             <tr>
               <th>ID</th>
@@ -221,27 +192,19 @@ function Accounts() {
           </thead>
 
           <tbody>
-
             {accounts.map((account) => (
-
               <tr key={account.id}>
-
                 <td>{account.id}</td>
-
                 <td>{account.accountNumber}</td>
-
                 <td>{account.customerId}</td>
-
                 <td>{account.accountType}</td>
-
+                <td>₹{Number(account.balance).toFixed(2)}</td>
                 <td>
-                  ₹{Number(account.balance).toFixed(2)}
+                  <span className="status-label">{account.status}</span>
                 </td>
-
-                <td>{account.status}</td>
-
                 <td>
                   <input
+                    className="table-amount-input"
                     type="number"
                     min="0.01"
                     step="0.01"
@@ -255,49 +218,42 @@ function Accounts() {
                     }
                   />
                 </td>
-
                 <td>
-
-                  <button
-                    type="button"
-                    onClick={() =>
-                      handleTransaction(account.accountNumber, "deposit")
-                    }
-                  >
-                    Deposit
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() =>
-                      handleTransaction(account.accountNumber, "withdraw")
-                    }
-                    style={{ marginLeft: "8px" }}
-                  >
-                    Withdraw
-                  </button>
-
+                  <div className="table-actions">
+                    <button
+                      className="small-action deposit-action"
+                      type="button"
+                      onClick={() =>
+                        handleTransaction(account.accountNumber, "deposit")
+                      }
+                    >
+                      Deposit
+                    </button>
+                    <button
+                      className="small-action withdraw-action"
+                      type="button"
+                      onClick={() =>
+                        handleTransaction(account.accountNumber, "withdraw")
+                      }
+                    >
+                      Withdraw
+                    </button>
+                  </div>
                 </td>
-
               </tr>
-
             ))}
 
             {accounts.length === 0 && (
               <tr>
-                <td colSpan="8" style={{ textAlign: "center" }}>
+                <td colSpan="8" className="empty-table">
                   No accounts found. Create your first account.
                 </td>
               </tr>
             )}
-
           </tbody>
-
         </table>
-
       </div>
-
-    </div>
+    </section>
   );
 }
 

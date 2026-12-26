@@ -1,0 +1,294 @@
+
+.admin-layout {
+  display: flex;
+  min-height: 100vh;
+  background: #f4f7fb;
+  color: #243247;
+}
+
+.admin-sidebar {
+  width: 255px;
+  background: #173b57;
+  color: white;
+  padding: 25px 16px;
+  display: flex;
+  flex-direction: column;
+}
+
+.admin-sidebar h2 {
+  font-size: 21px;
+  margin-bottom: 35px;
+}
+
+.admin-menu-label {
+  color: #b8cbd9;
+  font-size: 12px;
+  margin-bottom: 15px;
+}
+
+.admin-sidebar nav {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.admin-nav-item {
+  background: transparent;
+  border: none;
+  color: white;
+  padding: 13px;
+  text-align: left;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.admin-nav-item span {
+  margin-right: 12px;
+}
+
+.admin-nav-item:hover,
+.admin-nav-item.active {
+  background: #2d6388;
+}
+
+.admin-sidebar-bottom {
+  margin-top: auto;
+  padding-top: 25px;
+}
+
+.admin-sidebar-bottom p {
+  font-weight: bold;
+}
+
+.admin-sidebar-bottom small {
+  display: block;
+  overflow-wrap: anywhere;
+  color: #c5d6e2;
+  margin: 8px 0 15px;
+}
+
+.admin-sidebar-bottom button {
+  width: 100%;
+  padding: 11px;
+  background: #e65c5c;
+  border: none;
+  color: white;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.admin-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.admin-topbar {
+  background: white;
+  padding: 22px 30px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 2px 8px #0000000d;
+}
+
+.admin-topbar h1 {
+  margin: 0;
+  font-size: 25px;
+  color: #173b57;
+}
+
+.admin-topbar p {
+  color: #8290a0;
+  margin-bottom: 0;
+}
+
+.admin-badge {
+  background: #e2f5eb;
+  color: #16834d;
+  padding: 8px 15px;
+  border-radius: 20px;
+  font-weight: bold;
+}
+
+.admin-content {
+  padding: 30px;
+}
+
+.admin-welcome,
+.admin-info,
+.admin-placeholder {
+  background: white;
+  border-radius: 12px;
+  padding: 25px;
+  margin-bottom: 25px;
+}
+
+/* Welcome Administrator colors */
+.admin-welcome {
+  background: #dceaf5;
+}
+
+.admin-welcome h2 {
+  margin-top: 0;
+  color: #173b57;
+}
+
+.admin-welcome p {
+  color: #36566f;
+}
+
+.admin-placeholder p {
+  color: #748397;
+}
+
+.admin-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  margin-bottom: 25px;
+}
+
+.admin-stat-card {
+  background: white;
+  padding: 23px;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px #00000008;
+}
+
+.admin-stat-card span {
+  font-size: 30px;
+}
+
+.admin-stat-card h3 {
+  margin-bottom: 8px;
+}
+
+.admin-stat-card p {
+  color: #8290a0;
+  margin: 0;
+}
+
+.admin-info li {
+  margin: 12px 0;
+}
+
+.admin-footer {
+  padding: 20px;
+  text-align: center;
+  color: #8290a0;
+}
+
+/* Admin tables */
+.admin-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 15px;
+  background: white;
+}
+
+.admin-table th,
+.admin-table td {
+  padding: 13px;
+  text-align: left;
+  border-bottom: 1px solid #e8edf2;
+  white-space: nowrap;
+}
+
+.admin-table th {
+  background: #edf3f8;
+  color: #173b57;
+}
+
+.admin-table td {
+  color: #40536a;
+}
+
+/* Error message */
+.admin-error {
+  color: #c0392b;
+  background: #fff0ee;
+  padding: 15px;
+  border-radius: 8px;
+}
+
+/* Customer search */
+.admin-customer-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  flex-wrap: wrap;
+  margin: 20px 0;
+}
+
+.admin-customer-toolbar input {
+  width: 350px;
+  max-width: 100%;
+  padding: 12px;
+  border: 1px solid #ccd6e0;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.admin-customer-toolbar input:focus {
+  border-color: #2d6388;
+  outline: none;
+}
+
+.admin-customer-toolbar span {
+  color: #173b57;
+  font-weight: bold;
+}
+
+/* Responsive design */
+@media (max-width: 700px) {
+  .admin-layout {
+    flex-direction: column;
+  }
+
+  .admin-sidebar {
+    width: auto;
+  }
+
+  .admin-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-content {
+    padding: 15px;
+  }
+}
+
+
+
+/* Make all Admin Management headings visible */
+.admin-info h2,
+.admin-info h3,
+.admin-placeholder h2,
+.admin-placeholder h3 {
+  color: #173b57 !important;
+  font-size: 23px;
+  font-weight: 700;
+}
+
+/* Make descriptions visible */
+.admin-info p,
+.admin-placeholder p {
+  color: #40536a !important;
+}
+
+/* Fund Transfers heading and menu text */
+.admin-nav-item {
+  color: #ffffff;
+}
+
+.admin-nav-item.active,
+.admin-nav-item:hover {
+  color: #ffffff;
+}
